@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Test Harness - FyreWall</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #0a0f1a; color: #e8eef8; padding: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(90deg, #00d4ff, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { color: #6b7c9a; margin-bottom: 1.5rem; }
+    .card { background: rgba(15, 23, 42, 0.8); border: 1px solid #1e2a44; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card h2 { font-size: 1.1rem; margin: 0 0 1rem; color: #94a3b8; display: flex; align-items: center; gap: 0.5rem; }
+    .badge { font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: #1e2a44; color: #64748b; }
+    .badge.active { background: #0d9488; color: white; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.35rem; }
+    input, select, textarea { width: 100%; padding: 0.6rem 0.8rem; background: #0a1426; border: 1px solid #1e2a44; border-radius: 6px; color: #e8eef8; font-size: 0.9rem; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #00d4ff; box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15); }
+    button { padding: 0.7rem 1.2rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-primary { background: linear-gradient(90deg, #00d4ff, #0099cc); color: #0a0f1a; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0, 212, 255, 0.3); }
+    .btn-secondary { background: #1e2a44; color: #94a3b8; }
+    .btn-secondary:hover { background: #2a3a5a; }
+    .btn-danger { background: linear-gradient(90deg, #ef4444, #dc2626); color: white; }
+    .btn-danger:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3); }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .log { background: #051020; border-radius: 8px; padding: 1rem; max-height: 300px; overflow-y: auto; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.8rem; line-height: 1.6; }
+    .log-entry { margin-bottom: 0.5rem; padding: 0.5rem; border-radius: 4px; }
+    .log-entry.info { background: rgba(0, 212, 255, 0.1); border-left: 3px solid #00d4ff; }
+    .log-entry.success { background: rgba(13, 148, 136, 0.1); border-left: 3px solid #0d9488; }
+    .log-entry.error { background: rgba(239, 68, 68, 0.1); border-left: 3px solid #ef4444; }
+    .log-entry.warning { background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; }
+    .log-time { color: #475569; font-size: 0.7rem; }
+    .log-msg { color: #cbd5e1; }
+    .endpoint-badge { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 3px; background: #1e2a44; color: #38bdf8; margin-left: 0.5rem; font-family: monospace; }
+    .status-indicator { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+    .status-dot.connected { background: #0d9488; }
+    .status-dot.checking { background: #f59e0b; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .preset-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .preset-btn { padding: 0.4rem 0.75rem; background: #1e2a44; border: 1px solid #334155; border-radius: 4px; color: #94a3b8; font-size: 0.75rem; cursor: pointer; transition: all 0.15s; }
+    .preset-btn:hover { background: #0d9488; border-color: #0d9488; color: white; }
+    textarea { min-height: 100px; resize: vertical; }
+    .nav-bar { display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.9); border:1px solid #1e2a44; border-radius:10px; padding:0.75rem 1.25rem; margin-bottom:1.5rem; flex-wrap:wrap; gap:0.75rem; }
+    .nav-link { text-decoration:none; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; font-weight:600; transition:all 0.15s; }
+    .nav-link.active { background:#0284c7; color:#fff; }
+    .nav-link.inactive { background:#1e2a44; color:#94a3b8; border:1px solid #334155; }
+    .nav-link.inactive:hover { background:#2a3a5a; color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Portal Navigation -->
+    <div class="nav-bar">
+      <div style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.95rem; color:#00d4ff;">
+        <span>🛡️ FyreWall SOC Testing Suite</span>
+        <span style="font-size:0.75rem; background:#1e2a44; color:#38bdf8; padding:0.2rem 0.5rem; border-radius:4px; border:1px solid #0284c7;">Portal Port 5180</span>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="/test-soc.html" class="nav-link active">🧪 SOC Test Harness</a>
+        <a href="/" class="nav-link inactive">Telemetry harness</a>
+        <a href="http://localhost:5177" target="_blank" class="nav-link inactive">📊 SOC Dashboard (:5177) ↗</a>
+        <a href="http://localhost:5176" target="_blank" class="nav-link inactive">🌐 WebPixel App (:5176) ↗</a>
+      </div>
+    </div>
+
+    <h1>FyreWall SOC Test Harness</h1>
+    <p class="subtitle">Send synthetic attacks & telemetry to verify SOC detection & alerting pipeline</p>
+
+    <!-- Target Backend Port / Portal Configurator -->
+    <div class="card" style="border:1px solid #0284c7; box-shadow: 0 0 20px rgba(2, 132, 199, 0.12);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+        <h2 style="margin:0; color:#e0f2fe;">🎯 Target Backend Port / Portal</h2>
+        <div class="status-indicator">
+          <span class="status-dot checking" id="statusDot"></span>
+          <span id="statusText" style="font-weight:600;">Checking backend...</span>
+        </div>
+      </div>
+      <p style="color:#94a3b8; font-size:0.85rem; margin-top:0; margin-bottom:1rem;">
+        Select or enter the target backend API port/URL to test detection & alerting pipelines.
+      </p>
+      <div class="form-row" style="grid-template-columns: 1fr auto; align-items:end; margin-bottom:0.75rem;">
+        <div>
+          <label>Target Backend API URL</label>
+          <input type="text" id="targetApiBase" value="http://localhost:8011" placeholder="e.g. http://localhost:8011 or http://localhost:5000">
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-primary" onclick="applyBackendConfig()">Connect & Check</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#64748b; margin-bottom:0.25rem;">Quick Switch Port:</label>
+        <div class="preset-btns" style="margin-bottom:0;">
+          <button class="preset-btn" onclick="setPort(8011, 'FastAPI FyreWall SOC')">Port 8011 (FastAPI SOC)</button>
+          <button class="preset-btn" onclick="setPort(5000, 'WebPixel Backend API')">Port 5000 (WebPixel API)</button>
+          <button class="preset-btn" onclick="setPort(3000, 'Custom Service')">Port 3000</button>
+          <button class="preset-btn" onclick="setPort(8080, 'Alt Gateway')">Port 8080</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Attack Presets</h2>
+      <div class="preset-btns">
+        <button class="preset-btn" onclick="loadPreset('brute-force')">SSH Brute Force</button>
+        <button class="preset-btn" onclick="loadPreset('sql-injection')">SQL Injection</button>
+        <button class="preset-btn" onclick="loadPreset('ransomware')">Ransomware File Tamper</button>
+        <button class="preset-btn" onclick="loadPreset('impossible-travel')">Impossible Travel</button>
+        <button class="preset-btn" onclick="loadPreset('credential-stuffing')">Credential Stuffing</button>
+        <button class="preset-btn" onclick="loadPreset('privilege-escalation')">Privilege Escalation</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Wazuh Alert Injection <span class="endpoint-badge" id="wazuhBadge">POST http://localhost:8011/webhook/wazuh</span></h2>
+      <p style="color:#64748b;font-size:0.85rem;margin-bottom:1rem">Simulates raw Wazuh JSON alert → AI translation → SOC dashboard broadcast</p>
+      <div class="form-row">
+        <div>
+          <label>Rule ID</label>
+          <input type="text" id="wazuhRuleId" value="5710" placeholder="e.g., 5710 (SSH brute force)">
+        </div>
+        <div>
+          <label>Rule Level (1-15)</label>
+          <input type="number" id="wazuhLevel" value="12" min="1" max="15">
+        </div>
+        <div>
+          <label>Rule Description</label>
+          <input type="text" id="wazuhDesc" value="SSHD authentication failed">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Source IP</label>
+          <input type="text" id="wazuhSrcIp" value="45.77.12.34" placeholder="Attacker IP">
+        </div>
+        <div>
+          <label>Target User</label>
+          <input type="text" id="wazuhUser" value="root" placeholder="Target username">
+        </div>
+        <div>
+          <label>Decoder</label>
+          <input type="text" id="wazuhDecoder" value="sshd">
+        </div>
+      </div>
+      <div class="form-row">
+        <div style="grid-column: 1 / -1;">
+          <label>Raw Log (JSON)</label>
+          <textarea id="wazuhRawLog">{"program_name":"sshd","message":"Failed password for root from 45.77.12.34 port 22 ssh2"}</textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="sendWazuhAlert()">Send Wazuh Alert</button>
+        <button class="btn-secondary" onclick="clearForm('wazuh')">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Telemetry Ingestion <span class="endpoint-badge" id="telemetryBadge">POST http://localhost:8011/api/v1/telemetry/ingest</span></h2>
+      <p style="color:#64748b;font-size:0.85rem;margin-bottom:1rem">Simulates agent telemetry (processes, network, auth) → Detection engine → Alert generation</p>
+      <div class="form-row">
+        <div>
+          <label>Hostname</label>
+          <input type="text" id="telHost" value="db-prod-01">
+        </div>
+        <div>
+          <label>OS</label>
+          <select id="telOs">
+            <option value="Ubuntu 22.04">Ubuntu 22.04</option>
+            <option value="Windows Server 2019">Windows Server 2019</option>
+            <option value="CentOS 7">CentOS 7</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div style="grid-column: 1 / -1;">
+          <label>Telemetry Data (JSON)</label>
+          <textarea id="telData">{"processes": [{"pid": 4892, "name": "unknown_encryptor.exe", "cmdline": "unknown_encryptor.exe -encrypt /data", "cpu": 85.2, "memory": 120000000}], "network": [{"src_ip": "10.0.0.5", "dst_ip": "10.0.0.10", "dst_port": 445, "protocol": "TCP", "bytes": 2048}], "auth": [{"user": "admin", "action": "LOGIN_FAILED", "src_ip": "10.0.0.5", "timestamp": "2026-01-15T10:30:00Z"}]}</textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="sendTelemetry()">Send Telemetry</button>
+        <button class="btn-secondary" onclick="clearForm('telemetry')">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Generic Alert Ingestion <span class="endpoint-badge" id="ingestBadge">POST http://localhost:8011/api/v1/ingest</span></h2>
+      <p style="color:#64748b;font-size:0.85rem;margin-bottom:1rem">Direct alert insertion for testing correlation & case management</p>
+      <div class="form-row">
+        <div>
+          <label>Severity</label>
+          <select id="alertSeverity">
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH" selected>HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+        <div>
+          <label>MITRE Tactic</label>
+          <input type="text" id="alertMitre" value="Credential Access">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Source IP</label>
+          <input type="text" id="alertSrcIp" value="192.168.1.100">
+        </div>
+      </div>
+      <div class="form-row">
+        <div style="grid-column: 1 / -1;">
+          <label>Description</label>
+          <textarea id="alertDesc">Simulated brute force attack detected on SSH service. 50+ failed attempts in 60 seconds.</textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="sendGenericAlert()">Send Alert</button>
+        <button class="btn-secondary" onclick="clearForm('generic')">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>SOC WebSocket Stream <span class="endpoint-badge" id="wsBadge">ws://localhost:8011</span></h2>
+      <p style="color:#64748b;font-size:0.85rem;margin-bottom:1rem">Test real-time alert streaming to SOC dashboard</p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="connectWebSocket()">Connect & Listen</button>
+        <button class="btn-danger" onclick="disconnectWebSocket()">Disconnect</button>
+        <button class="btn-secondary" onclick="sendTestWsAlert()">Send Test Alert via WS</button>
+      </div>
+      <div style="margin-top: 1rem;" id="wsStatus" class="log-entry info">
+        <span class="log-time">[--:--:--]</span> <span class="log-msg">WebSocket disconnected</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Activity Log</h2>
+      <div class="btn-group" style="margin-bottom: 0.75rem;">
+        <button class="btn-secondary" onclick="clearLog()">Clear Log</button>
+        <button class="btn-secondary" onclick="exportLog()">Export Log</button>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script>
+    let API_BASE = 'http://localhost:8011';
+    let ws = null;
+
+    function getWsUrl() {
+      return API_BASE.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
+    }
+
+    function updateBadges() {
+      const cleanBase = API_BASE.replace(/\/+$/, '');
+      document.getElementById('wazuhBadge').textContent = `POST ${cleanBase}/webhook/wazuh`;
+      document.getElementById('telemetryBadge').textContent = `POST ${cleanBase}/api/v1/telemetry/ingest`;
+      document.getElementById('ingestBadge').textContent = `POST ${cleanBase}/api/v1/ingest`;
+      document.getElementById('wsBadge').textContent = getWsUrl();
+    }
+
+    function setPort(port, label) {
+      document.getElementById('targetApiBase').value = `http://localhost:${port}`;
+      log(`Switched target port to ${port} (${label})`, 'info');
+      applyBackendConfig();
+    }
+
+    function applyBackendConfig() {
+      const raw = document.getElementById('targetApiBase').value.trim();
+      if (!raw) return;
+      API_BASE = raw.replace(/\/+$/, '');
+      updateBadges();
+      if (ws) {
+        disconnectWebSocket();
+      }
+      checkBackend();
+    }
+
+    const presets = {
+      'brute-force': {
+        wazuh: { ruleId: '5710', level: '12', desc: 'SSHD authentication failed', srcIp: '45.77.12.34', user: 'root', decoder: 'sshd', raw: '{"program_name":"sshd","message":"Failed password for root from 45.77.12.34 port 22 ssh2"}' },
+        telemetry: { host: 'web-01', os: 'Ubuntu 22.04', data: '{"auth":[{"user":"root","action":"LOGIN_FAILED","src_ip":"45.77.12.34","timestamp":"2026-01-15T10:30:00Z"},{"user":"root","action":"LOGIN_FAILED","src_ip":"45.77.12.34","timestamp":"2026-01-15T10:30:05Z"},{"user":"root","action":"LOGIN_FAILED","src_ip":"45.77.12.34","timestamp":"2026-01-15T10:30:10Z"}]}' },
+        generic: { severity: 'CRITICAL', mitre: 'Credential Access', srcIp: '45.77.12.34', desc: 'SSH brute force attack - 50+ failed attempts from single IP in 60 seconds' }
+      },
+      'sql-injection': {
+        wazuh: { ruleId: '31151', level: '12', desc: 'SQL Injection attempt detected', srcIp: '103.27.112.45', user: 'webapp', decoder: 'modsecurity', raw: '{"program_name":"modsecurity","message":"SQL Injection: UNION SELECT detected in parameter id"}' },
+        telemetry: { host: 'web-01', os: 'Ubuntu 22.04', data: '{"processes":[{"pid":1234,"name":"nginx","cmdline":"nginx: worker process","cpu":12.5,"memory":45000000}],"network":[{"src_ip":"103.27.112.45","dst_ip":"10.0.0.5","dst_port":80,"protocol":"TCP","bytes":1024}]}' },
+        generic: { severity: 'HIGH', mitre: 'Initial Access', srcIp: '103.27.112.45', desc: 'SQL injection attempt via public web application - WAF blocked' }
+      },
+      'ransomware': {
+        wazuh: { ruleId: '554', level: '13', desc: 'Integrity checksum changed - possible ransomware', srcIp: 'localhost', user: 'SYSTEM', decoder: 'syscheck', raw: '{"program_name":"syscheck","message":"Integrity checksum changed for: C:\\\\Data\\\\financials.xlsx"}' },
+        telemetry: { host: 'fs-01', os: 'Windows Server 2019', data: '{"processes":[{"pid":4892,"name":"unknown_encryptor.exe","cmdline":"unknown_encryptor.exe -encrypt C:\\\\Data","cpu":92.1,"memory":250000000}],"auth":[]}' },
+        generic: { severity: 'CRITICAL', mitre: 'Impact', srcIp: '10.0.0.15', desc: 'Ransomware encryption activity detected - mass file modification on file server' }
+      },
+      'impossible-travel': {
+        wazuh: { ruleId: '80001', level: '10', desc: 'Impossible travel detected', srcIp: '203.0.113.45', user: 'john.doe@company.com', decoder: 'azure-ad', raw: '{"program_name":"azure-ad","message":"Sign-in from Singapore 2 hours after sign-in from New York"}' },
+        telemetry: { host: 'identity-provider', os: 'Cloud', data: '{"auth":[{"user":"john.doe@company.com","action":"LOGIN_SUCCESS","src_ip":"203.0.113.45","geo":"Singapore","timestamp":"2026-01-15T14:00:00Z"}]}' },
+        generic: { severity: 'HIGH', mitre: 'Credential Access', srcIp: '203.0.113.45', desc: 'Impossible travel: login from Singapore 2h after New York login for same user' }
+      },
+      'credential-stuffing': {
+        wazuh: { ruleId: '5716', level: '8', desc: 'Multiple failed logins for different users from same IP', srcIp: '185.220.101.42', user: 'multiple', decoder: 'sshd', raw: '{"program_name":"sshd","message":"Failed password for user1 from 185.220.101.42"}' },
+        telemetry: { host: 'bastion-01', os: 'Ubuntu 22.04', data: '{"auth":[{"user":"user1","action":"LOGIN_FAILED","src_ip":"185.220.101.42"},{"user":"user2","action":"LOGIN_FAILED","src_ip":"185.220.101.42"},{"user":"admin","action":"LOGIN_FAILED","src_ip":"185.220.101.42"},{"user":"root","action":"LOGIN_FAILED","src_ip":"185.220.101.42"}]}' },
+        generic: { severity: 'HIGH', mitre: 'Credential Access', srcIp: '185.220.101.42', desc: 'Credential stuffing attack - 100+ usernames tried from known Tor exit node' }
+      },
+      'privilege-escalation': {
+        wazuh: { ruleId: '550', level: '12', desc: 'Sudo command executed - privilege escalation', srcIp: '10.0.0.22', user: 'compromised-user', decoder: 'sudo', raw: '{"program_name":"sudo","message":"compromised-user : COMMAND=/bin/bash"}' },
+        telemetry: { host: 'app-01', os: 'Ubuntu 22.04', data: '{"processes":[{"pid":5678,"name":"bash","cmdline":"bash -i","cpu":0.5,"memory":5000000,"user":"root"}],"auth":[{"user":"compromised-user","action":"PRIV_ESCALATION","src_ip":"10.0.0.22","timestamp":"2026-01-15T15:45:00Z"}]}' },
+        generic: { severity: 'CRITICAL', mitre: 'Privilege Escalation', srcIp: '10.0.0.22', desc: 'Privilege escalation via sudo - compromised user gained root access' }
+      }
+    };
+
+    function log(msg, type = 'info') {
+      const el = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = `log-entry ${type}`;
+      div.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-msg">${msg}</span>`;
+      el.insertBefore(div, el.firstChild);
+    }
+
+    function clearLog() { document.getElementById('log').innerHTML = ''; }
+
+    function exportLog() {
+      const entries = Array.from(document.querySelectorAll('.log-entry')).map(e => e.innerText).join('\n');
+      const blob = new Blob([entries], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `soc-test-log-${Date.now()}.txt`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function checkBackend() {
+      document.getElementById('statusDot').className = 'status-dot checking';
+      document.getElementById('statusText').textContent = `Checking ${API_BASE}...`;
+      try {
+        const res = await fetch(`${API_BASE}/`, { method: 'GET' });
+        if (res.ok) {
+          document.getElementById('statusDot').className = 'status-dot connected';
+          document.getElementById('statusText').textContent = `Connected (${API_BASE})`;
+          log(`Backend connected OK on ${API_BASE}`, 'success');
+        } else {
+          document.getElementById('statusDot').className = 'status-dot connected';
+          document.getElementById('statusText').textContent = `Responded HTTP ${res.status}`;
+          log(`Backend on ${API_BASE} responded with HTTP ${res.status}`, 'info');
+        }
+      } catch (e) {
+        document.getElementById('statusDot').className = 'status-dot';
+        document.getElementById('statusText').textContent = 'Unreachable';
+        log(`Backend check failed on ${API_BASE}: ${e.message}`, 'error');
+      }
+
+      const wsUrl = getWsUrl();
+      try {
+        const wsTest = new WebSocket(wsUrl);
+        wsTest.onopen = () => {
+          log(`WebSocket reachable at ${wsUrl}`, 'success');
+          wsTest.close();
+        };
+        wsTest.onerror = () => log(`WebSocket not responding at ${wsUrl}`, 'warning');
+      } catch (e) { log(`WebSocket test error: ${e.message}`, 'warning'); }
+    }
+
+    function loadPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      ['wazuhRuleId','wazuhLevel','wazuhDesc','wazuhSrcIp','wazuhUser','wazuhDecoder','wazuhRawLog'].forEach((id, i) => {
+        const key = id.replace('wazuh','').toLowerCase();
+        if (p.wazuh[key]) document.getElementById(id).value = p.wazuh[key];
+      });
+      document.getElementById('telHost').value = p.telemetry.host;
+      document.getElementById('telOs').value = p.telemetry.os;
+      document.getElementById('telData').value = p.telemetry.data;
+      document.getElementById('alertSeverity').value = p.generic.severity;
+      document.getElementById('alertMitre').value = p.generic.mitre;
+      document.getElementById('alertSrcIp').value = p.generic.srcIp;
+      document.getElementById('alertDesc').value = p.generic.desc;
+      log(`Loaded preset: ${name}`, 'info');
+    }
+
+    function clearForm(type) {
+      if (type === 'wazuh' || type === 'all') {
+        ['wazuhRuleId','wazuhLevel','wazuhDesc','wazuhSrcIp','wazuhUser','wazuhDecoder','wazuhRawLog'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('wazuhRuleId').value = '5710';
+        document.getElementById('wazuhLevel').value = '12';
+      }
+      if (type === 'telemetry' || type === 'all') {
+        document.getElementById('telHost').value = '';
+        document.getElementById('telOs').value = 'Ubuntu 22.04';
+        document.getElementById('telData').value = '';
+      }
+      if (type === 'generic' || type === 'all') {
+        document.getElementById('alertSeverity').value = 'HIGH';
+        document.getElementById('alertMitre').value = '';
+        document.getElementById('alertSrcIp').value = '';
+        document.getElementById('alertDesc').value = '';
+      }
+    }
+
+    async function sendWazuhAlert() {
+      const payload = {
+        timestamp: new Date().toISOString(),
+        rule: {
+          level: parseInt(document.getElementById('wazuhLevel').value),
+          description: document.getElementById('wazuhDesc').value,
+          id: document.getElementById('wazuhRuleId').value,
+          firedtimes: 1
+        },
+        data: {
+          srcip: document.getElementById('wazuhSrcIp').value,
+          dstuser: document.getElementById('wazuhUser').value
+        },
+        decoder: { name: document.getElementById('wazuhDecoder').value }
+      };
+      try {
+        log(`Sending Wazuh alert to ${API_BASE}/webhook/wazuh: ${payload.rule.description} (level ${payload.rule.level})`, 'info');
+        const res = await fetch(`${API_BASE}/webhook/wazuh`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) { log(`Wazuh alert accepted: ${JSON.stringify(data)}`, 'success'); }
+        else { log(`Wazuh alert failed: ${JSON.stringify(data)}`, 'error'); }
+      } catch (e) { log(`Wazuh alert error: ${e.message}`, 'error'); }
+    }
+
+    async function sendTelemetry() {
+      const payload = {
+        host: document.getElementById('telHost').value,
+        os: document.getElementById('telOs').value,
+        data: JSON.parse(document.getElementById('telData').value || '{}')
+      };
+      try {
+        log(`Sending telemetry to ${API_BASE}/api/v1/telemetry/ingest from ${payload.host} (${payload.os})`, 'info');
+        const res = await fetch(`${API_BASE}/api/v1/telemetry/ingest`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) { log(`Telemetry ingested: ${JSON.stringify(data)}`, 'success'); }
+        else { log(`Telemetry failed: ${JSON.stringify(data)}`, 'error'); }
+      } catch (e) { log(`Telemetry error: ${e.message}`, 'error'); }
+    }
+
+    async function sendGenericAlert() {
+      const payload = {
+        severity: document.getElementById('alertSeverity').value,
+        title: `Test Alert - ${document.getElementById('alertMitre').value}`,
+        description: document.getElementById('alertDesc').value,
+        source_ip: document.getElementById('alertSrcIp').value,
+        mitre_tactic: document.getElementById('alertMitre').value,
+      };
+      try {
+        log(`Sending generic alert to ${API_BASE}/api/v1/ingest: ${payload.title}`, 'info');
+        const res = await fetch(`${API_BASE}/api/v1/ingest`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) { log(`Alert ingested: ${JSON.stringify(data)}`, 'success'); }
+        else { log(`Alert failed: ${JSON.stringify(data)}`, 'error'); }
+      } catch (e) { log(`Alert error: ${e.message}`, 'error'); }
+    }
+
+    function connectWebSocket() {
+      if (ws && ws.readyState === WebSocket.OPEN) { log('Already connected', 'warning'); return; }
+      const wsUrl = getWsUrl();
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => {
+        document.getElementById('wsStatus').className = 'log-entry success';
+        document.getElementById('wsStatus').innerHTML = `<span class="log-time">[--:--:--]</span> <span class="log-msg">WebSocket connected to ${wsUrl} - listening for SOC alerts...</span>`;
+        log(`WebSocket connected to ${wsUrl}`, 'success');
+      };
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          log(`WS Received: [${msg.type}] ${msg.title || msg.content || JSON.stringify(msg).slice(0,100)}`, 'info');
+        } catch { log(`WS Raw: ${event.data.slice(0,200)}`, 'info'); }
+      };
+      ws.onclose = () => {
+        document.getElementById('wsStatus').className = 'log-entry info';
+        document.getElementById('wsStatus').innerHTML = '<span class="log-time">[--:--:--]</span> <span class="log-msg">WebSocket disconnected</span>';
+        log('WebSocket disconnected', 'warning');
+      };
+      ws.onerror = (e) => { log(`WebSocket error: ${e.message || 'Connection failed'}`, 'error'); };
+    }
+
+    function disconnectWebSocket() { if (ws) { ws.close(); ws = null; } }
+
+    function sendTestWsAlert() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) { log('WebSocket not connected', 'error'); return; }
+      const testAlert = {
+        id: Date.now(), type: 'alert', severity: 'critical',
+        title: 'Test Alert from Harness', content: 'This is a synthetic alert sent via WebSocket test harness',
+        timestamp: new Date().toISOString(), actions: ['Acknowledge'], autoMitigated: false
+      };
+      ws.send(JSON.stringify(testAlert));
+      log('Sent test alert via WebSocket', 'info');
+    }
+
+    updateBadges();
+    checkBackend();
+    setInterval(checkBackend, 30000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebPixel • Live SOC Security & Fake Login Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: rgba(24, 24, 27, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.08) 0%, transparent 40%);
+    }
+
+    /* Top Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      font-weight: 600;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .open-soc-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .open-soc-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Fake Login Form */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Attack Presets */
+    .presets-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 24px 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .preset-btn {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .preset-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .badge-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-high { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-medium { background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .preset-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Live Telemetry Terminal */
+    .terminal-container {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      overflow-y: auto;
+      max-height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .terminal-line {
+      display: flex;
+      gap: 8px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .terminal-time {
+      color: #71717a;
+      flex-shrink: 0;
+    }
+
+    .terminal-tag {
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .tag-soc { color: #a855f7; }
+    .tag-webpixel { color: #38bdf8; }
+    .tag-threat { color: #ef4444; }
+    .tag-success { color: #10b981; }
+
+    .terminal-text {
+      color: #e4e4e7;
+    }
+
+    .clear-logs-btn {
+      align-self: flex-end;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .clear-logs-btn:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">W</div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="brand-title">WebPixel Security Test Portal</span>
+          <span class="brand-tag">SOC Live Testbench</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      
+      <div class="status-item">
+        <div class="status-dot" style="background: #a855f7; box-shadow: 0 0 8px #a855f7;"></div>
+        <span>FyreWall Ingest: <code>:8011</code></span>
+      </div>
+      <a href="/test-soc.html" class="open-soc-btn" style="background: rgba(99, 102, 241, 0.25); border-color: rgba(99, 102, 241, 0.5); color: #a5b4fc; font-weight: 600;">
+        <span>🧪 Full SOC Test Harness</span>
+      </a>
+      <a href="http://localhost:5177/dashboard/alerts" target="_blank" class="open-soc-btn">
+        <span>Open FyreWall SOC Live Feed</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Fake Login & Attack Simulator -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>🔐</span>
+          <span>Sample security events</span>
+        </h2>
+        <p class="panel-subtitle">
+          Submit a sample event to the local SOC ingestion service.
+        </p>
+      </div>
+
+      <form onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label for="description">Event description</label>
+          <input id="description" type="text" required value="Sample authentication failure">
+        </div>
+        <button type="submit" class="submit-btn">Send sample event</button>
+      </form>
+
+      <div class="presets-title">⚡ Instant Threat Test Scenarios</div>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="runScenario('bad_pass')">
+          <span class="preset-badge badge-medium">MEDIUM</span>
+          <div class="preset-name">Failed Password</div>
+          <div class="preset-desc">Registered user with incorrect password</div>
+        </button>
+
+        <button class="preset-btn" onclick="runScenario('sqli')">
+          <span class="preset-badge badge-critical">CRITICAL</span>
+          <div class="preset-name">SQL Injection</div>
+          <div class="preset-desc">Suspicious input detected</div>
+        </button>
+
+        <button class="preset-btn" onclick="runScenario('bruteforce')">
+          <span class="preset-badge badge-high">HIGH</span>
+          <div class="preset-name">Brute Force Storm</div>
+          <div class="preset-desc">Sample repeated login failures</div>
+        </button>
+
+        <button class="preset-btn" onclick="runScenario('admin_takeover')">
+          <span class="preset-badge badge-critical">CRITICAL</span>
+          <div class="preset-name">Privilege Takeover</div>
+          <div class="preset-desc">Privileged account anomaly</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Real-Time Telemetry Log -->
+    <div class="panel">
+      <div class="panel-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <h2 class="panel-title">
+            <span>📡</span>
+            <span>Real-Time SOC Telemetry Stream</span>
+          </h2>
+          <p class="panel-subtitle">
+            Shows whether the local SOC received each sample event.
+          </p>
+        </div>
+      </div>
+
+      <div class="terminal-container" id="terminal">
+        <div class="terminal-line">
+          <span class="terminal-time">[00:00:00]</span>
+          <span class="terminal-tag tag-success">[SYSTEM]</span>
+          <span class="terminal-text">Testbench ready. Select a sample event.</span>
+        </div>
+        <div class="terminal-line">
+          <span class="terminal-time">[00:00:00]</span>
+          <span class="terminal-tag tag-soc">[SOC]</span>
+          <span class="terminal-text">FyreWall SOC Ingest Listener: http://localhost:8011/api/v1/ingest</span>
+        </div>
+      </div>
+
+      <button class="clear-logs-btn" onclick="clearLogs()">Clear Terminal</button>
+    </div>
+  </main>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+
+    function log(tag, type, message) {
+      const time = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'terminal-line';
+      
+      let tagClass = 'tag-webpixel';
+      if (type === 'soc') tagClass = 'tag-soc';
+      if (type === 'threat') tagClass = 'tag-threat';
+      if (type === 'success') tagClass = 'tag-success';
+
+      div.innerHTML = `
+        <span class="terminal-time">[${time}]</span>
+        <span class="terminal-tag ${tagClass}">[${tag}]</span>
+        <span class="terminal-text">${message}</span>
+      `;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function clearLogs() {
+      terminal.innerHTML = '';
+      log('SYSTEM', 'success', 'Terminal reset.');
+    }
+
+    const events = {
+      bad_pass: ['Failed password', 'MEDIUM'],
+      sqli: ['SQL injection alert', 'CRITICAL'],
+      bruteforce: ['Repeated login failures', 'HIGH'],
+      admin_takeover: ['Privileged account alert', 'CRITICAL']
+    };
+
+    async function submitEvent(description, severity) {
+      try {
+        const result = await fetch('http://localhost:8011/api/v1/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description, severity, agent_name: 'WebPixel Testbench' })
+        });
+        if (!result.ok) throw new Error('HTTP ' + result.status);
+        log('SOC', 'success', 'Sample alert recorded.');
+      } catch (error) {
+        log('SOC', 'threat', 'Could not reach the local ingestion service.');
+      }
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      submitEvent(document.getElementById('description').value, 'MEDIUM');
+    }
+
+    function runScenario(name) {
+      const [description, severity] = events[name];
+      submitEvent(description, severity);
+    }
+  </script>
+</body>
+</html>
