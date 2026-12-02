@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Terminal, Database, Plus, Hash, Globe, FileText, Download, Fingerprint, Activity, Clock, ShieldCheck, Tag } from 'lucide-react';
 
@@ -20,7 +21,7 @@ const CaseEvidence = ({ caseId }) => {
   const fetchEvidence = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${caseId}/evidence`);
+      const res = await apiFetch(`http://localhost:8011/api/cases/${caseId}/evidence`);
       if (res.ok) {
         setEvidence(await res.json());
       }
@@ -35,7 +36,7 @@ const CaseEvidence = ({ caseId }) => {
     setIsSubmitting(true);
     
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${caseId}/evidence`, {
+      const res = await apiFetch(`http://localhost:8011/api/cases/${caseId}/evidence`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

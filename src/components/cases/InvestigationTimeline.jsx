@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Clock, Activity, ShieldAlert, Zap, Edit3, Send, CheckCircle2 } from 'lucide-react';
 
@@ -17,7 +18,7 @@ const InvestigationTimeline = ({ caseId }) => {
   const fetchTimeline = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${caseId}/timeline`);
+      const res = await apiFetch(`http://localhost:8011/api/cases/${caseId}/timeline`);
       if (res.ok) {
         setTimeline(await res.json());
       }
@@ -30,7 +31,7 @@ const InvestigationTimeline = ({ caseId }) => {
   const addNote = async () => {
     if (!note.trim()) return;
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${caseId}/timeline`, {
+      const res = await apiFetch(`http://localhost:8011/api/cases/${caseId}/timeline`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

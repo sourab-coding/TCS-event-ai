@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Lock, FileText, CheckCircle, Clock } from 'lucide-react';
 
@@ -6,7 +7,7 @@ export default function Exceptions({ orgName }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/exceptions?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/exceptions?org_name=${encodeURIComponent(orgName)}`)
       .then(res => res.json())
       .then(data => {
         setExceptions(data);

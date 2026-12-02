@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Target, Clock, ShieldAlert, FileText, Zap, ChevronRight, User, Terminal, Server, Link as LinkIcon, Activity } from 'lucide-react';
@@ -20,7 +21,7 @@ const CaseDetail = () => {
   const fetchCase = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${id}`);
+      const res = await apiFetch(`http://localhost:8011/api/cases/${id}`);
       if (res.ok) {
         setCaseData(await res.json());
       }
@@ -46,7 +47,7 @@ const CaseDetail = () => {
   const handleAssignToMe = async () => {
     const assignee = 'SOC Analyst';
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${id}`, {
+      const res = await apiFetch(`http://localhost:8011/api/cases/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ owner: assignee, status: 'In Progress' })

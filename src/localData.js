@@ -1,3 +1,4 @@
+import { apiFetch } from './session.js';
 const endpoint = 'http://localhost:8011/api/local/data';
 
 class Query {
@@ -45,7 +46,7 @@ class Query {
 
   async execute() {
     try {
-      const response = await fetch(endpoint, {
+      const response = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(this.request)

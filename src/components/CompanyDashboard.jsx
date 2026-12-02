@@ -1,3 +1,4 @@
+import { apiFetch } from '../session';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Navigate, useNavigate, Routes, Route, Link, useLocation, useParams } from 'react-router-dom';
 import gsap from 'gsap';
@@ -49,19 +50,17 @@ const ToastContainer = () => {
   );
 };
 
-const CompanyDashboard = () => {
+const CompanyDashboard = ({ account }) => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const orgName = 'FyreWall Demo';
+  const orgName = account.workspace;
   const region = location.state?.region || localStorage.getItem('currentRegion') || 'ap-south-1';
   
-  const [apiKey, setApiKey] = useState('fw_live_' + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Math.random().toString(36).substring(2, 8));
+  const apiKey = account.api_key;
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    setApiKey('fw_live_' + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Math.random().toString(36).substring(2, 8));
-  }, [orgName]);
+
 
   const navItems = [
     { path: '/dashboard', label: 'SOC Overview', icon: <Activity size={18} /> },
@@ -321,7 +320,7 @@ const CompanyDashboard = () => {
           <button className="mobile-menu-btn" onClick={() => setMobileMenuOpen(true)}>Menu</button>
         </div>
 
-        <TopNavBar />
+        <TopNavBar account={account} />
 
         <div className="fw-dashboard-content">
             <GSAPTransition>
@@ -383,8 +382,8 @@ const Overview = ({ apiKey, orgName, region }) => {
           db.from('security_alerts').select('created_at, status, auto_mitigated').eq('org_name', orgName),
           db.from('mitigation_actions').select('created_at').eq('org_name', orgName),
           db.from('posture_metrics').select('overall_score').eq('org_name', orgName).maybeSingle(),
-          fetch(`http://localhost:8011/api/security-posture/score_detail?org_name=${encodeURIComponent(orgName)}`),
-          fetch(`http://localhost:8011/api/cases?org_name=${encodeURIComponent(orgName)}`)
+          apiFetch(`http://localhost:8011/api/security-posture/score_detail?org_name=${encodeURIComponent(orgName)}`),
+          apiFetch(`http://localhost:8011/api/cases?org_name=${encodeURIComponent(orgName)}`)
         ]);
 
         if (!isMounted) return;

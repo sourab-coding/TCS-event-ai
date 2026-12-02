@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { Activity, ShieldCheck, Settings, Monitor, FileText, CheckCircle, AlertTriangle, Cloud, Server, Database, Lock, Shield, Target, TrendingUp, BarChart2, List } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function SecurityPostureLayout({ orgName }) {
   useEffect(() => {
     const fetchPosture = async () => {
       try {
-        const res = await fetch(`http://localhost:8011/api/security-posture/score?org_name=${encodeURIComponent(orgName)}`);
+        const res = await apiFetch(`http://localhost:8011/api/security-posture/score?org_name=${encodeURIComponent(orgName)}`);
         if (res.ok) {
           const data = await res.json();
           if (data && data.overall_score !== undefined) {

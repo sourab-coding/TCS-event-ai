@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, Copy, XCircle, Zap, Key, ShieldCheck, RefreshCw, Lock, Unlock, AlertTriangle } from 'lucide-react';
 import gsap from 'gsap';
@@ -377,7 +378,7 @@ const ConnectPage = ({ orgName }) => {
     const startTime = performance.now();
     try {
       // Test the ACTUAL FastAPI ingest endpoint
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

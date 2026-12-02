@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Clock, Target, User, Search, Filter, Plus, ShieldAlert } from 'lucide-react';
@@ -16,7 +17,7 @@ const CaseQueue = ({ filter, orgName: propOrgName }) => {
   const fetchCases = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:8011/api/cases?org_name=${encodeURIComponent(orgName)}`);
+      const res = await apiFetch(`http://localhost:8011/api/cases?org_name=${encodeURIComponent(orgName)}`);
       if (res.ok) {
         let data = await res.json();
         

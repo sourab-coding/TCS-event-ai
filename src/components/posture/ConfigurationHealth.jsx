@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Settings, Shield, AlertTriangle } from 'lucide-react';
 
@@ -5,7 +6,7 @@ export default function ConfigurationHealth({ orgName }) {
   const [healthStream, setHealthStream] = useState([]);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/health_stream?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/health_stream?org_name=${encodeURIComponent(orgName)}`)
       .then(res => res.json())
       .then(data => setHealthStream(data))
       .catch(err => {

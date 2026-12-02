@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { db } from '../../localData';
 import { Shield, AlertTriangle, Play, Sliders, CheckCircle2, XCircle, FileCode, Beaker, Clock, BarChart3, Settings, Save, Search, Filter } from 'lucide-react';
@@ -76,7 +77,7 @@ const DetectionRules = ({ orgName }) => {
   const runSimulation = async () => {
     setSimulationRunning(true);
     try {
-      const res = await fetch('http://localhost:8011/api/v1/detections/replay', {
+      const res = await apiFetch('http://localhost:8011/api/v1/detections/replay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

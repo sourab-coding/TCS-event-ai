@@ -220,11 +220,20 @@ def run_worker_loop():
     
     while True:
         try:
-            process_telemetry()
-            if agent:
-                process_new_alerts()
-            execute_approved_actions()
-            verify_mitigations()
+            from auth_api import database
+            from local_store import workspace
+            with database() as con:
+                spaces = con.execute("SELECT id AS workspace_id, name AS workspace FROM workspaces").fetchall()
+            for space in spaces:
+                token = workspace.set(dict(space))
+                try:
+                    process_telemetry()
+                    if agent:
+                        process_new_alerts()
+                    execute_approved_actions()
+                    verify_mitigations()
+                finally:
+                    workspace.reset(token)
         except Exception as e:
             print(f"Worker loop iteration error: {e}")
         time.sleep(5) # Poll every 5 seconds

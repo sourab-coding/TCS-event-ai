@@ -1,8 +1,8 @@
 # TCS Event AI
 
-**Supabase has been disconnected.** The dashboard, FastAPI service, and worker share a local SQLite database at `backend/events.sqlite3`. It is created on first use. Historical cloud records were not imported. The alert and mitigation feeds refresh every three seconds.
+**Supabase has been disconnected.** Accounts, salted password hashes, sessions and workspace ownership are stored in `backend/events.sqlite3`. Workspace records use separate SQLite files beside it. It is created on first use. Historical cloud records were not imported. The alert and mitigation feeds refresh every three seconds.
 
-This edition opens directly into one local SOC workspace. It includes alerts, cases, mitigation, posture, compliance, integrations, and settings.
+Register, create a named workspace, and open Integrations. Returning users can sign in and resume a dashboard link. Existing pre-login demo data stays in its original database. It includes alerts, cases, mitigation, posture, compliance, integrations, and settings.
 
 Posture coverage comes from recorded control evaluations. Critical alerts and events marked with `target_criticality: "CRITICAL"` require human approval for mitigation.
 

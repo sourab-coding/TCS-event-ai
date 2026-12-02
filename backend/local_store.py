@@ -12,7 +12,15 @@ from types import SimpleNamespace
 from store_catalog import DEFAULTS, TABLES
 
 DATABASE = Path(os.environ.get("TCS_EVENT_DB", Path(__file__).with_name("events.sqlite3")))
-WORKSPACE = "FyreWall Demo"
+from contextvars import ContextVar
+workspace = ContextVar("workspace", default=None)
+
+def workspace_file():
+    current = workspace.get()
+    return DATABASE.with_name(f"{DATABASE.stem}-{current['workspace_id']}.sqlite3") if current else DATABASE
+
+def workspace_name():
+    return workspace.get()["workspace"] if workspace.get() else "FyreWall Demo"
 
 
 def field_path(field):
@@ -27,7 +35,7 @@ def matching_rows(conn, table, filters, sort=None, limit=None, offset=0):
     for operator, field, value in filters:
         path = field_path(field)
         if field == "org_name" and operator == "eq":
-            value = WORKSPACE
+            value = workspace_name()
         if operator in ("eq", "neq"):
             comparison = "IS" if operator == "eq" else "IS NOT"
             query += f" AND json_extract(body, ?) {comparison} ?"
@@ -76,7 +84,7 @@ def run_query(table, operation="select", columns="*", filters=(), sort=None,
               limit=None, offset=0, values=None, conflict=None):
     if table not in TABLES:
         raise ValueError("Unknown collection")
-    with closing(sqlite3.connect(DATABASE, timeout=10)) as conn, conn:
+    with closing(sqlite3.connect(workspace_file(), timeout=10)) as conn, conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS records (
             collection TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL,
             PRIMARY KEY (collection, id))""")
@@ -98,7 +106,7 @@ def run_query(table, operation="select", columns="*", filters=(), sort=None,
                 raise ValueError("Expected a record")
             item = dict(item)
             if "org_name" in item:
-                item["org_name"] = WORKSPACE
+                item["org_name"] = workspace_name()
             if operation == "delete":
                 conn.execute("DELETE FROM records WHERE collection=? AND id=?", (table, item["id"]))
                 result.append(project(conn, item, columns))
@@ -122,7 +130,7 @@ def run_query(table, operation="select", columns="*", filters=(), sort=None,
                 now = datetime.now(timezone.utc).isoformat()
                 row = {**DEFAULTS.get(table, {}), "created_at": now, "id": str(uuid.uuid4()), **item}
                 if "org_name" in row:
-                    row["org_name"] = WORKSPACE
+                    row["org_name"] = workspace_name()
                 conn.execute("INSERT INTO records VALUES (?, ?, ?)", (table, row["id"], json.dumps(row)))
             result.append(project(conn, row, columns))
         return result

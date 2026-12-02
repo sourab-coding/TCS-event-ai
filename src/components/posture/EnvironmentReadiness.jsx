@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Server, Activity, ShieldAlert, CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 
@@ -12,7 +13,7 @@ export default function EnvironmentReadiness({ orgName }) {
 
   const fetchData = () => {
     setLoading(true);
-    fetch(`http://localhost:8011/api/security-posture/readiness?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/readiness?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API returned error");
         return res.json();

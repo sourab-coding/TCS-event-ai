@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Cloud, Search, ArrowRight, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
@@ -6,7 +7,7 @@ export default function ConfigurationDrift({ orgName }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/drift?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/drift?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API error");
         return res.json();
@@ -24,7 +25,7 @@ export default function ConfigurationDrift({ orgName }) {
 
   const handleEnforceBaseline = async () => {
     try {
-      const res = await fetch(`http://localhost:8011/api/security-posture/drift/enforce`, {
+      const res = await apiFetch(`http://localhost:8011/api/security-posture/drift/enforce`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ org_name: orgName })

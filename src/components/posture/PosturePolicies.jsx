@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { FileText, Sliders, Shield, AlertTriangle } from 'lucide-react';
 
@@ -6,7 +7,7 @@ export default function PosturePolicies({ orgName }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/policies?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/policies?org_name=${encodeURIComponent(orgName)}`)
       .then(res => res.json())
       .then(data => {
         setPolicies(data);

@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TrendingUp, Activity, ShieldAlert } from 'lucide-react';
@@ -7,7 +8,7 @@ export default function Analytics({ orgName }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/analytics?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/analytics?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API error");
         return res.json();

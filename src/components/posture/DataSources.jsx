@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Database, Zap, AlertTriangle, CheckCircle, RefreshCw, ServerOff } from 'lucide-react';
 
@@ -7,7 +8,7 @@ export default function DataSources({ orgName }) {
   const [syncingId, setSyncingId] = useState(null);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/sources?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/sources?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API returned error");
         return res.json();

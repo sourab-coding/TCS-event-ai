@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Search, ShieldAlert, CheckCircle, AlertCircle, FileText } from 'lucide-react';
 
@@ -7,7 +8,7 @@ export default function SecurityBaselines({ orgName }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/baselines?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/baselines?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API error");
         return res.json();

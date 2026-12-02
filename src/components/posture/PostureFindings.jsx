@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, ShieldAlert, CheckCircle, Clock } from 'lucide-react';
@@ -11,7 +12,7 @@ export default function PostureFindings({ orgName }) {
     const fetchFindings = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`http://localhost:8011/api/security-posture/findings?org_name=${encodeURIComponent(orgName)}`);
+        const res = await apiFetch(`http://localhost:8011/api/security-posture/findings?org_name=${encodeURIComponent(orgName)}`);
         if (res.ok) {
           const data = await res.json();
           setFindings(data || []);

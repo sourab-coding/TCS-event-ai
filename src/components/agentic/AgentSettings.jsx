@@ -3,6 +3,8 @@ import { db } from '../../localData';
 import { Settings, Shield, ShieldAlert, Cpu, CheckCircle2 } from 'lucide-react';
 import gsap from 'gsap';
 
+const settingsFields = 'org_name,autonomy_level,llm_provider,model_name,max_auto_actions_per_hour';
+
 const AgentSettings = ({ orgName }) => {
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,14 +18,14 @@ const AgentSettings = ({ orgName }) => {
   const fetchConfig = async () => {
     setLoading(true);
     try {
-      let { data, error } = await db.from('agent_config').select('*').eq('org_name', orgName).single();
+      let { data, error } = await db.from('agent_config').select(settingsFields).eq('org_name', orgName).single();
       
       if (error && error.code === 'ROW_COUNT') {
         // Create if not exists
         const { data: newConf, error: insertErr } = await db
           .from('agent_config')
           .upsert({ org_name: orgName })
-          .select()
+          .select(settingsFields)
           .single();
         if (insertErr) throw insertErr;
         data = newConf;
@@ -57,7 +59,7 @@ const AgentSettings = ({ orgName }) => {
           autonomy_level: config.autonomy_level,
           llm_provider: config.llm_provider,
           model_name: config.model_name
-        });
+        }).select(settingsFields);
         
       if (error) throw error;
       
@@ -211,10 +213,7 @@ const AgentSettings = ({ orgName }) => {
                 <Cpu size={20} color="#30D158" />
                 <h3 style={{ margin: 0, fontSize: 16, color: '#fff', fontWeight: 600 }}>Intelligence Engine</h3>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(48, 209, 88, 0.1)', padding: '4px 8px', borderRadius: 20 }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#30D158', boxShadow: '0 0 8px #30D158' }} />
-                <span style={{ color: '#30D158', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Connected</span>
-              </div>
+
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

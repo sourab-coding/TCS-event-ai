@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState } from 'react';
 import { TestTube, Play, Activity, Network, ShieldCheck, AlertTriangle, ShieldAlert, Cpu } from 'lucide-react';
 
@@ -9,7 +10,7 @@ const SimulationLab = ({ orgName }) => {
     setRunning(true);
     setResult(null);
     try {
-      const res = await fetch('http://localhost:8011/api/v1/detections/replay', {
+      const res = await apiFetch('http://localhost:8011/api/v1/detections/replay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

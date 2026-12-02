@@ -93,7 +93,8 @@ const LandingPage = () => {
           <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.5px' }}>FyreWall</span>
         </div>
         <div style={{ display: 'flex', gap: 16 }}>
-          <button onClick={() => navigate('/dashboard')} style={{ background: '#fff', color: '#000', border: 'none', padding: '10px 24px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'transform 0.2s' }} onMouseOver={e => e.currentTarget.style.transform='scale(1.02)'} onMouseOut={e => e.currentTarget.style.transform='scale(1)'}>
+          <button onClick={() => navigate('/login')} style={{ background: 'transparent', color: '#fff', border: 0, cursor: 'pointer', padding: '10px 18px' }}>Sign in</button>
+          <button onClick={() => navigate('/register')} style={{ background: '#fff', color: '#000', border: 'none', padding: '10px 24px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'transform 0.2s' }} onMouseOver={e => e.currentTarget.style.transform='scale(1.02)'} onMouseOut={e => e.currentTarget.style.transform='scale(1)'}>
             Get Started <ArrowRight size={16} />
           </button>
         </div>
@@ -117,7 +118,7 @@ const LandingPage = () => {
           </p>
 
           <div className="hero-anim" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-            <button onClick={() => navigate('/dashboard')} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '18px 36px', borderRadius: 8, fontSize: 16, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform='scale(1.02)'; e.currentTarget.style.background='#dc2626'; }} onMouseOut={e => { e.currentTarget.style.transform='scale(1)'; e.currentTarget.style.background='#ef4444'; }}>
+            <button onClick={() => navigate('/register')} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '18px 36px', borderRadius: 8, fontSize: 16, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform='scale(1.02)'; e.currentTarget.style.background='#dc2626'; }} onMouseOut={e => { e.currentTarget.style.transform='scale(1)'; e.currentTarget.style.background='#ef4444'; }}>
               Initialize Platform <ChevronRight size={18} />
             </button>
           </div>
@@ -186,7 +187,7 @@ const LandingPage = () => {
       {/* 5. BOTTOM CTA */}
       <section ref={ctaRef} style={{ position: 'relative', zIndex: 1, padding: '160px 24px', textAlign: 'center' }}>
         <h2 style={{ fontSize: 64, fontWeight: 800, margin: '0 0 32px', letterSpacing: '-2px', color: '#fff' }}>Ready to secure your perimeter?</h2>
-        <button onClick={() => navigate('/dashboard')} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '20px 48px', borderRadius: 12, fontSize: 18, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 12, transition: 'all 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform='scale(1.05)'; e.currentTarget.style.boxShadow='0 20px 40px rgba(239, 68, 68, 0.2)'; }} onMouseOut={e => { e.currentTarget.style.transform='scale(1)'; e.currentTarget.style.boxShadow='none'; }}>
+        <button onClick={() => navigate('/register')} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '20px 48px', borderRadius: 12, fontSize: 18, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 12, transition: 'all 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform='scale(1.05)'; e.currentTarget.style.boxShadow='0 20px 40px rgba(239, 68, 68, 0.2)'; }} onMouseOut={e => { e.currentTarget.style.transform='scale(1)'; e.currentTarget.style.boxShadow='none'; }}>
           Deploy FyreWall Today <ArrowRight size={20} />
         </button>
       </section>

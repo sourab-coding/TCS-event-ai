@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, AlertTriangle, ArrowRight, X, UserPlus, TrendingUp } from 'lucide-react';
 
@@ -6,7 +7,7 @@ export default function PostureRecommendations({ orgName }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/recommendations?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/recommendations?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error("API returned error");
         return res.json();

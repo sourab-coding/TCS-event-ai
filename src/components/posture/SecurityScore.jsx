@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Target, TrendingUp, TrendingDown, Shield, Server, Cloud, Activity } from 'lucide-react';
 
@@ -5,7 +6,7 @@ export default function SecurityScore({ orgName }) {
   const [scoreData, setScoreData] = useState(null);
   
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/score_detail?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/score_detail?org_name=${encodeURIComponent(orgName)}`)
       .then(res => res.json())
       .then(data => setScoreData(data))
       .catch(err => {

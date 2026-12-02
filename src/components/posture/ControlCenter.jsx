@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { db } from '../../localData';
 import { ShieldCheck, Activity, Search, AlertTriangle, Shield, CheckCircle } from 'lucide-react';
@@ -11,7 +12,7 @@ export default function ControlCenter({ orgName }) {
   useEffect(() => {
     const fetchControls = async () => {
       try {
-        const res = await fetch(`http://localhost:8011/api/security-posture/controls?org_name=${encodeURIComponent(orgName)}`);
+        const res = await apiFetch(`http://localhost:8011/api/security-posture/controls?org_name=${encodeURIComponent(orgName)}`);
         if (res.ok) {
           const data = await res.json();
           if (data && data.length > 0) {

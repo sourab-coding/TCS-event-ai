@@ -38,6 +38,43 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from auth_api import router as auth_router, principal, database
+from local_store import workspace
+from fastapi import HTTPException
+from fastapi.responses import JSONResponse
+
+app.include_router(auth_router)
+
+@app.middleware("http")
+async def scope_workspace(request, call_next):
+    path = request.url.path
+    if request.method == "OPTIONS" or path.startswith("/api/auth/") or path in ("/", "/docs", "/redoc", "/openapi.json"):
+        return await call_next(request)
+    try:
+        if path in ("/api/v1/ingest", "/api/v1/telemetry/ingest", "/webhook/wazuh") and request.headers.get("x-api-key"):
+            with database() as con:
+                row = con.execute("SELECT id AS workspace_id, name AS workspace FROM workspaces WHERE api_key=?",
+                                  (request.headers["x-api-key"],)).fetchone()
+            if not row:
+                raise HTTPException(401, "Invalid ingestion key.")
+            user = dict(row)
+        else:
+            user = principal(request)
+        if not user["workspace_id"]:
+            raise HTTPException(403, "Create a workspace first.")
+    except HTTPException as exc:
+        response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+        import re
+        origin = request.headers.get("origin", "")
+        if re.fullmatch(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?", origin):
+            response.headers["Access-Control-Allow-Origin"] = origin
+        return response
+    token = workspace.set(user)
+    try:
+        return await call_next(request)
+    finally:
+        workspace.reset(token)
+
 app.include_router(posture_router)
 app.include_router(data_router)
 app.include_router(cases_router)

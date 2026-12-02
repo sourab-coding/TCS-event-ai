@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
@@ -5,7 +6,7 @@ export default function ControlCoverage({ orgName }) {
   const [controls, setControls] = useState([]);
 
   useEffect(() => {
-    fetch(`http://localhost:8011/api/security-posture/coverage?org_name=${encodeURIComponent(orgName)}`)
+    apiFetch(`http://localhost:8011/api/security-posture/coverage?org_name=${encodeURIComponent(orgName)}`)
       .then(res => {
         if (!res.ok) throw new Error('Could not load control coverage');
         return res.json();

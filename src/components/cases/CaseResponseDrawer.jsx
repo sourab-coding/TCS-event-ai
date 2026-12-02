@@ -1,3 +1,4 @@
+import { apiFetch } from '../../session';
 import React, { useState, useEffect } from 'react';
 import { Zap, X, ShieldAlert, AlertTriangle, Terminal, Lock, Activity, CheckCircle, User } from 'lucide-react';
 
@@ -26,7 +27,7 @@ const CaseResponseDrawer = ({ isOpen, onClose, caseId }) => {
   ]);
 
   useEffect(() => {
-    fetch('http://localhost:8011/api/cases/playbooks/all')
+    apiFetch('http://localhost:8011/api/cases/playbooks/all')
       .then(res => res.json())
       .then(data => {
         if (data && data.length > 0) {
@@ -46,7 +47,7 @@ const CaseResponseDrawer = ({ isOpen, onClose, caseId }) => {
     setExecuting(playbook.id);
     
     try {
-      const res = await fetch(`http://localhost:8011/api/cases/${caseId}/playbooks/execute`, {
+      const res = await apiFetch(`http://localhost:8011/api/cases/${caseId}/playbooks/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
